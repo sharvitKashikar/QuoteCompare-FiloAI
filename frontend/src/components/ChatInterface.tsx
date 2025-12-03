@@ -7,6 +7,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { chatAPI } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 
@@ -201,6 +202,7 @@ export function ChatInterface({ hasUploadedFiles, activeChatId, onChatCreated }:
                           ) : (
                             <div className="prose prose-sm max-w-none dark:prose-invert">
                               <ReactMarkdown
+                                remarkPlugins={[remarkGfm]}
                                 components={{
                                   p: ({ children }) => (
                                     <p className="mb-2 last:mb-0">{children}</p>
@@ -210,6 +212,38 @@ export function ChatInterface({ hasUploadedFiles, activeChatId, onChatCreated }:
                                   ),
                                   ol: ({ children }) => (
                                     <ol className="list-decimal pl-4 mb-2">{children}</ol>
+                                  ),
+                                  table: ({ children }) => (
+                                    <div className="overflow-x-auto my-4">
+                                      <table className="min-w-full divide-y divide-border border border-border rounded-lg">
+                                        {children}
+                                      </table>
+                                    </div>
+                                  ),
+                                  thead: ({ children }) => (
+                                    <thead className="bg-muted">
+                                      {children}
+                                    </thead>
+                                  ),
+                                  tbody: ({ children }) => (
+                                    <tbody className="divide-y divide-border bg-card">
+                                      {children}
+                                    </tbody>
+                                  ),
+                                  tr: ({ children }) => (
+                                    <tr className="hover:bg-muted/50 transition-colors">
+                                      {children}
+                                    </tr>
+                                  ),
+                                  th: ({ children }) => (
+                                    <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider">
+                                      {children}
+                                    </th>
+                                  ),
+                                  td: ({ children }) => (
+                                    <td className="px-4 py-2 text-sm">
+                                      {children}
+                                    </td>
                                   ),
                                   code: ({ children, className }) => {
                                     const isInline = !className;

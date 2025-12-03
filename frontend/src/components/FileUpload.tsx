@@ -18,9 +18,11 @@ export interface UploadedFile {
 interface FileUploadProps {
   onFileUploaded: (file: UploadedFile) => void;
   uploadedFiles: UploadedFile[];
+  activeChatId?: string | null;
+  onChatCreated?: (chatId: string) => void;
 }
 
-export function FileUpload({ onFileUploaded, uploadedFiles }: FileUploadProps) {
+export function FileUpload({ onFileUploaded, uploadedFiles, activeChatId, onChatCreated }: FileUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const { toast } = useToast();
@@ -38,7 +40,27 @@ export function FileUpload({ onFileUploaded, uploadedFiles }: FileUploadProps) {
         setProgress(prev => Math.min(prev + 10, 90));
       }, 200);
 
-      await uploadAPI.uploadFile(file);
+      // Ensure we have an active chat before uploading
+      let chatIdToUse = activeChatId;
+
+      if (!chatIdToUse) {
+        // No active chat - need to create one first
+        console.log('No active chat. Upload blocked - user must start a chat first.');
+        clearInterval(progressInterval);
+
+        toast({
+          title: 'Start a chat first',
+          description: 'Please start a new chat before uploading documents. Click "New Chat" to begin.',
+          variant: 'destructive',
+        });
+
+        setUploading(false);
+        setProgress(0);
+        return;
+      }
+
+      // Upload with the active chatId
+      await uploadAPI.uploadFile(file, chatIdToUse);
 
       clearInterval(progressInterval);
       setProgress(100);
@@ -75,7 +97,7 @@ export function FileUpload({ onFileUploaded, uploadedFiles }: FileUploadProps) {
       setUploading(false);
       setTimeout(() => setProgress(0), 1000);
     }
-  }, [onFileUploaded, toast]);
+  }, [onFileUploaded, toast, activeChatId, onChatCreated]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,

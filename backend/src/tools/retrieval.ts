@@ -25,7 +25,10 @@ export const getRetrievalTool = (userId?: string, chatId?: string) => {
     
     execute: async ({ query }) => {
     try {
-      console.log(`Searching for: "${query}"`);
+      console.log(`\n===== RETRIEVAL TOOL CALLED =====`);
+      console.log(`Query: "${query}"`);
+      console.log(`User ID: ${userId || 'NOT PROVIDED'}`);
+      console.log(`Chat ID: ${chatId || 'NOT PROVIDED'}`);
 
       // 1. Convert query to embedding
       const queryEmbedding = await createEmbedding(query);
@@ -37,11 +40,17 @@ export const getRetrievalTool = (userId?: string, chatId?: string) => {
         // Get chat-specific documents
         documentIds = await getChatDocumentIds(chatId);
         console.log(`Chat ${chatId} has ${documentIds.length} document(s)`);
+        if (documentIds.length > 0) {
+          console.log(`Document IDs for chat: ${documentIds.join(', ')}`);
+        }
 
-        // If chat has no documents, fall back to all user documents
+        // If chat has no documents, return early - strict chat isolation
         if (documentIds.length === 0) {
-          console.log('No chat-specific documents, falling back to all user documents');
-          documentIds = null; // Will use userId filter only
+          console.log('No documents uploaded to this chat yet');
+          return {
+            found: false,
+            message: 'Please upload insurance quotes to this chat first before asking questions.'
+          };
         }
       }
 
@@ -49,7 +58,7 @@ export const getRetrievalTool = (userId?: string, chatId?: string) => {
       const index = getIndex();
       const queryOptions: any = {
         vector: queryEmbedding,
-        topK: 5,
+        topK: 10, // Increased to get more context for comparison
         includeMetadata: true
       };
 
@@ -71,6 +80,7 @@ export const getRetrievalTool = (userId?: string, chatId?: string) => {
         }
       }
 
+      console.log('Pinecone query filter:', JSON.stringify(queryOptions.filter, null, 2));
       const searchResults = await index.query(queryOptions);
       
       // Log similarity scores for debugging
@@ -80,7 +90,7 @@ export const getRetrievalTool = (userId?: string, chatId?: string) => {
       
       // 3. Filter results by relevance score (only keep good matches)
       const relevantResults = searchResults.matches.filter(
-        match => match.score && match.score > 0.4 // Lowered threshold for testing
+        match => match.score && match.score > 0.5 // Increased for better accuracy
       );
       
       console.log(`Relevant results after filtering: ${relevantResults.length}`);

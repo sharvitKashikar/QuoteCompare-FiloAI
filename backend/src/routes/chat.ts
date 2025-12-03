@@ -51,6 +51,7 @@ router.post('/chat', authenticateToken, async (req: AuthRequest, res) => {
     });
 
     // 4. Execute the chat agent with userId and chatId for filtering
+    console.log(`Creating agent with userId: ${userId}, chatId: ${chat.id}`);
     const agent = getChatAgent(userId, chat.id);
     const result = await agent.generateText(message);
 

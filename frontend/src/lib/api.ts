@@ -43,14 +43,18 @@ export const chatAPI = {
     api.post('/chat', data),
   getChats: () => api.get('/chats'),
   getChat: (chatId: string) => api.get(`/chats/${chatId}`),
+  getChatDocuments: (chatId: string) => api.get(`/chats/${chatId}/documents`),
   deleteChat: (chatId: string) => api.delete(`/chats/${chatId}`),
 };
 
 // Upload API
 export const uploadAPI = {
-  uploadFile: (file: File) => {
+  uploadFile: (file: File, chatId?: string) => {
     const formData = new FormData();
     formData.append('file', file);
+    if (chatId) {
+      formData.append('chatId', chatId);
+    }
     return api.post('/upload', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });

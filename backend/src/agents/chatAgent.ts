@@ -41,21 +41,33 @@ Structure your responses like this:
 ## Quote Comparison Summary
 [Brief overview of quotes being compared]
 
+## Side-by-Side Comparison
+
+Use proper Markdown tables like this example:
+
+| Feature | Quote A | Quote B | Quote C |
+|---------|---------|---------|---------|
+| **Monthly Premium** | $285 | $125 | $235 |
+| **Deductible** | $500 | $750 | $1000 |
+| **Liability Limit** | $300K/$500K | $50K/$100K | $100K/$300K |
+| **Coverage Type** | Comprehensive | Liability Only | Full Coverage |
+
 ## Key Differences
-- **Premium**: [Compare costs]
+- **Premium**: [Compare costs with specific numbers]
 - **Deductibles**: [Compare deductible amounts]
 - **Coverage**: [Compare what's covered]
 
 ## Recommendation for [User Situation]
-[Specific recommendation with reasoning]
+[Specific recommendation with reasoning based on their needs]
 
 ## Important Considerations
 [Any caveats, limitations, or additional factors to consider]
 
-EXAMPLE RESPONSES:
-- "For a family of 4, Quote A offers better value with lower premiums but higher deductibles..."
-- "Quote B provides comprehensive coverage but costs 30% more than Quote A..."
-- "Based on your needs, I recommend Quote C because..."
+IMPORTANT TABLE RULES:
+1. Always use Markdown table format with pipes (|) and dashes (-)
+2. Never use ASCII art or text-based tables
+3. Keep table cells concise and readable
+4. Align currency values properly
 
 If only one quote is uploaded, provide a detailed analysis of that single quote and suggest what to look for in comparison quotes.`,
 
